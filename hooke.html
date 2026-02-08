@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лаборатория Гука - Интерактивная Физика</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-page="hooke">
+    <div class="container">
+        <header>
+            <div class="main-nav">
+                <a href="index.html" class="nav-link">Закон Архимеда</a>
+                <a href="hooke.html" class="nav-link active">Лаборатория Гука</a>
+            </div>
+            <h1>Лаборатория Пружин</h1>
+            <p class="subtitle">Изучение колебаний, затухания и внешних сил</p>
+        </header>
+
+        <main class="hooke-lab-container">
+            <div class="lab-row" style="width: 100%;">
+
+                <!-- 1. Controls Panel -->
+                <div class="controls-container">
+                    <div class="lab-panel">
+                        <h3>Параметры системы</h3>
+
+                        <div class="lab-control-group">
+                            <h4>Пружина</h4>
+                            <label>Жёсткость k: <span id="val-k">100</span> Н/м</label>
+                            <input type="range" id="inp-k" min="10" max="300" step="1" value="100">
+
+                            <label>Масса m: <span id="val-m">1.0</span> кг</label>
+                            <input type="range" id="inp-m" min="0.1" max="5.0" step="0.1" value="1.0">
+
+                            <label>Затухание c: <span id="val-c">0.5</span></label>
+                            <input type="range" id="inp-c" min="0" max="6.0" step="0.1" value="0.5">
+                        </div>
+
+                        <div class="lab-control-group">
+                            <h4>Условия</h4>
+                            <div class="toggle-row">
+                                <label for="check-gravity">Гравитация (g=9.8)</label>
+                                <input type="checkbox" id="check-gravity" checked>
+                            </div>
+
+                            <label>Начальная амплитуда A: <span id="val-a">0.20</span> м</label>
+                            <input type="range" id="inp-a" min="0" max="0.40" step="0.01" value="0.20">
+                        </div>
+
+                        <div class="lab-control-group">
+                            <h4>Управление</h4>
+                            <div class="lab-btn-group">
+                                <button id="btn-start" class="lab-btn btn-start">Старт</button>
+                                <button id="btn-reset" class="lab-btn btn-reset">Сброс</button>
+                            </div>
+                            <div style="margin-top: 10px;">
+                                <label>Импульс v0: <span id="val-v0">0</span> м/с</label>
+                                <input type="range" id="inp-v0" min="-2" max="2" step="0.1" value="0">
+                                <button id="btn-impulse" class="lab-btn btn-action"
+                                    style="margin-top:5px; width:100%">Толкнуть</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Scene Canvas -->
+                <div class="scene-container">
+                    <div class="lab-panel"
+                        style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+                        <h3>Визуализация</h3>
+                        <canvas id="sceneCanvas" class="lab-canvas" width="300" height="500"></canvas>
+                        <p style="font-size: 0.8em; color: #666; margin-top: 5px;">
+                            💡 Можно тянуть груз мышкой
+                        </p>
+
+                        <div class="lab-stat-box" style="width: 100%;">
+                            <span>y: <b id="stat-y">0.00</b> м</span>
+                            <span>v: <b id="stat-v">0.00</b> м/с</span>
+                            <span>a: <b id="stat-a">0.00</b> м/с²</span>
+                            <span>F_упр: <b id="stat-fs">0.0</b> Н</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Graphs & External Force -->
+                <div class="graphs-container">
+
+                    <!-- External Force Control -->
+                    <div class="lab-panel" style="padding: 15px;">
+                        <div class="toggle-row">
+                            <h3>Внешняя сила F_ext(t)</h3>
+                            <input type="checkbox" id="check-ext-force">
+                        </div>
+                        <div id="ext-force-controls" style="opacity: 0.5; pointer-events: none;">
+                            <div style="display: flex; gap: 15px;">
+                                <div style="flex:1">
+                                    <label>Ампл. F0: <span id="val-f0">5</span> Н</label>
+                                    <input type="range" id="inp-f0" min="0" max="20" step="1" value="5">
+                                </div>
+                                <div style="flex:1">
+                                    <label>Частота f: <span id="val-freq">1.0</span> Гц</label>
+                                    <input type="range" id="inp-freq" min="0" max="5.0" step="0.1" value="1.0">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lab-panel" style="flex: 1;">
+                        <h3>График движения y(t)</h3>
+                        <canvas id="graphYt" class="lab-canvas" width="400" height="150"></canvas>
+                    </div>
+
+                    <div class="lab-panel" style="flex: 1;">
+                        <h3>Фазовый график F(y) / Зависимость силы</h3>
+                        <canvas id="graphFy" class="lab-canvas" width="400" height="150"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Script loading -->
+    <script src="script.js"></script>
+</body>
+
+</html>

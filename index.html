@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Закон Архимеда - Интерактивная симуляция</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="main-nav"
+                style="background: rgba(255, 255, 255, 0.1); padding: 10px; text-align: center; margin-bottom: 20px; border-radius: 10px;">
+                <a href="index.html" class="nav-link active"
+                    style="color: white; text-decoration: none; font-weight: bold; padding: 8px 16px; margin: 0 5px; border-radius: 20px; background: white; color: #667eea; transition: background 0.3s;">Закон
+                    Архимеда</a>
+                <a href="hooke.html" class="nav-link"
+                    style="color: white; text-decoration: none; font-weight: bold; padding: 8px 16px; margin: 0 5px; border-radius: 20px; transition: background 0.3s; &:hover { background: rgba(255, 255, 255, 0.2); }">Закон
+                    Гука</a>
+            </div>
+            <h1>Закон Архимеда: Погружение</h1>
+            <p class="subtitle">Узнай всё о силе выталкивания за 3 минуты</p>
+        </header>
+
+        <main>
+            <!-- Формула и объяснение -->
+            <section class="formula-section">
+                <div class="formula-box">
+                    <h2>Формула закона Архимеда</h2>
+                    <div class="formula">F = ρ · g · V</div>
+                    <div class="formula-explanation">
+                        <div class="variable">
+                            <strong>F</strong> — выталкивающая сила (Н)
+                        </div>
+                        <div class="variable">
+                            <strong>ρ</strong> (ро) — плотность жидкости (кг/м³)
+                        </div>
+                        <div class="variable">
+                            <strong>g</strong> — ускорение свободного падения ≈ 9.8 м/с²
+                        </div>
+                        <div class="variable">
+                            <strong>V</strong> — объём погружённой части тела (м³)
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Симуляция -->
+            <section class="simulation-section">
+                <div class="simulation-container">
+                    <div class="water-tank" id="waterTank">
+                        <div class="water" id="water">
+                            <div class="water-surface" id="waterSurface"></div>
+                            <div class="water-waves"></div>
+                            <div class="bubbles-container" id="bubblesContainer"></div>
+                        </div>
+                        <div class="object" id="object">
+                            <!-- Человек -->
+                            <div class="person-container" id="personContainer">
+                                <svg class="person-svg" id="personSvg" viewBox="0 0 100 200"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <!-- Голова -->
+                                    <circle cx="50" cy="20" r="12" fill="#ffdbac" stroke="#d4a574" stroke-width="1" />
+                                    <!-- Тело -->
+                                    <ellipse cx="50" cy="70" rx="18" ry="35" fill="#4a90e2" stroke="#357abd"
+                                        stroke-width="1" />
+                                    <!-- Руки -->
+                                    <ellipse cx="30" cy="75" rx="6" ry="25" fill="#4a90e2" stroke="#357abd"
+                                        stroke-width="1" transform="rotate(-20 30 75)" />
+                                    <ellipse cx="70" cy="75" rx="6" ry="25" fill="#4a90e2" stroke="#357abd"
+                                        stroke-width="1" transform="rotate(20 70 75)" />
+                                    <!-- Ноги -->
+                                    <ellipse cx="40" cy="120" rx="7" ry="35" fill="#2c5aa0" stroke="#1e3f73"
+                                        stroke-width="1" />
+                                    <ellipse cx="60" cy="120" rx="7" ry="35" fill="#2c5aa0" stroke="#1e3f73"
+                                        stroke-width="1" />
+                                    <!-- Лицо -->
+                                    <circle cx="46" cy="18" r="1.5" fill="#333" />
+                                    <circle cx="54" cy="18" r="1.5" fill="#333" />
+                                    <path d="M 46 23 Q 50 25 54 23" stroke="#333" stroke-width="1.5" fill="none"
+                                        stroke-linecap="round" />
+                                </svg>
+                                <div class="person-submerged" id="personSubmerged"></div>
+                            </div>
+                            <!-- Предметы -->
+                            <div class="material-container" id="materialContainer" style="display: none;">
+                                <div class="material-shape" id="materialShape">
+                                    <div class="material-submerged" id="materialSubmerged"></div>
+                                </div>
+                            </div>
+                            <div class="top-load" id="topLoad" style="display: none;"></div>
+                            <div class="object-shadow"></div>
+                        </div>
+                        <div class="force-indicator" id="forceIndicator">
+                            <div class="force-arrow-up" id="forceArrowUp">
+                                <span class="arrow-text">F<sub>А</sub></span>
+                            </div>
+                            <div class="force-arrow-down" id="forceArrowDown">
+                                <span class="arrow-text">mg</span>
+                            </div>
+                        </div>
+                        <div class="water-level-mark" id="waterLevelMark"></div>
+                    </div>
+                    <div class="status-message" id="statusMessage">Равновесие</div>
+                    <div class="submerged-info" id="submergedInfo">
+                        Погружено: <span id="submergedPercent">100%</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Элементы управления -->
+            <section class="controls-section">
+                <h2>Параметры симуляции</h2>
+
+                <!-- Выбор объекта -->
+                <div class="object-selector">
+                    <h3>Выберите объект для эксперимента:</h3>
+                    <div class="selector-buttons">
+                        <button class="selector-btn active" id="personBtn" data-type="person">
+                            👤 Человек
+                        </button>
+                        <button class="selector-btn" id="materialBtn" data-type="material">
+                            📦 Предметы
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Выбор материала -->
+                <div class="material-selector" id="materialSelector" style="display: none;">
+                    <h3>Выберите материал:</h3>
+                    <select id="materialSelect" class="material-select">
+                        <option value="ice">🧊 Лёд (917 кг/м³)</option>
+                        <option value="wood">🪵 Дерево (500 кг/м³)</option>
+                        <option value="cork">🪵 Пробка (240 кг/м³)</option>
+                        <option value="plastic">🔷 Пластик (950 кг/м³)</option>
+                        <option value="aluminum">🔩 Алюминий (2700 кг/м³)</option>
+                        <option value="iron">⚙️ Железо (7870 кг/м³)</option>
+                        <option value="lead">⚫ Свинец (11340 кг/м³)</option>
+                        <option value="glass">🔲 Стекло (2500 кг/м³)</option>
+                        <option value="copper">🟠 Медь (8960 кг/м³)</option>
+                        <option value="gold">✨ Золото (19300 кг/м³)</option>
+                        <option value="custom">⚙️ Свой материал</option>
+                    </select>
+                    <div class="material-info" id="materialInfo"></div>
+                </div>
+
+                <!-- Быстрые примеры для человека -->
+                <div class="quick-examples person-quick-examples" id="personQuickExamples">
+                    <h3>Быстрые примеры:</h3>
+                    <div class="quick-buttons">
+                        <button class="quick-btn" data-mass="50" data-fat="10" data-lung="6" data-temp="20">Худой
+                            человек (вдох)</button>
+                        <button class="quick-btn" data-mass="90" data-fat="25" data-lung="1" data-temp="20">Полный
+                            человек (выдох)</button>
+                        <button class="quick-btn" data-mass="70" data-fat="15" data-lung="5" data-temp="4">Холодная вода
+                            (4°C)</button>
+                        <button class="quick-btn" data-mass="70" data-fat="15" data-lung="5" data-temp="30">Тёплая вода
+                            (30°C)</button>
+                        <button class="quick-btn" data-mass="70" data-fat="15" data-lung="5" data-temp="20"
+                            data-liquid="1025">Морская вода</button>
+                        <button class="quick-btn" data-mass="70" data-fat="5" data-lung="6" data-temp="20">Спортсмен
+                            (вдох)</button>
+                    </div>
+                    <p class="info-note">
+                        <strong>Примечание:</strong> Плотность тела вычисляется автоматически на основе массы, процента
+                        жира и объёма лёгких.
+                    </p>
+                </div>
+
+                <!-- Быстрые примеры для предметов -->
+                <div class="quick-examples material-quick-examples" id="materialQuickExamples" style="display: none;">
+                    <h3>Быстрые примеры:</h3>
+                    <div class="quick-buttons">
+                        <button class="quick-btn-material" data-material="ice">🧊 Лёд в воде</button>
+                        <button class="quick-btn-material" data-material="wood">🪵 Дерево в воде</button>
+                        <button class="quick-btn-material" data-material="cork">🪵 Пробка в воде</button>
+                        <button class="quick-btn-material" data-material="plastic">🔷 Пластик в воде</button>
+                        <button class="quick-btn-material" data-material="iron">⚙️ Железо в воде</button>
+                        <button class="quick-btn-material" data-material="gold">✨ Золото в воде</button>
+                    </div>
+                </div>
+
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label for="liquidDensity">
+                            Плотность жидкости (кг/м³)
+                            <span class="value-display" id="liquidDensityValue">1000</span>
+                        </label>
+                        <input type="range" id="liquidDensity" min="100" max="5000" value="1000" step="50">
+                        <input type="number" id="liquidDensityInput" min="100" max="5000" value="1000" step="50">
+                    </div>
+
+                    <!-- Параметры для человека -->
+                    <div class="person-controls" id="personControls">
+                        <div class="control-group">
+                            <label for="bodyVolume">
+                                Объём тела (м³)
+                                <span class="value-display" id="bodyVolumeValue">0.07</span>
+                            </label>
+                            <input type="range" id="bodyVolume" min="0.05" max="0.15" value="0.07" step="0.01">
+                            <input type="number" id="bodyVolumeInput" min="0.05" max="0.15" value="0.07" step="0.01">
+                        </div>
+
+                        <div class="control-group">
+                            <label for="bodyMass">
+                                Масса тела (кг)
+                                <span class="value-display" id="bodyMassValue">70</span>
+                            </label>
+                            <input type="range" id="bodyMass" min="40" max="120" value="70" step="1">
+                            <input type="number" id="bodyMassInput" min="40" max="120" value="70" step="1">
+                        </div>
+
+                        <div class="control-group">
+                            <label for="lungVolume">
+                                Объём лёгких (л)
+                                <span class="value-display" id="lungVolumeValue">5</span>
+                            </label>
+                            <input type="range" id="lungVolume" min="0" max="6" value="5" step="0.5">
+                            <input type="number" id="lungVolumeInput" min="0" max="6" value="5" step="0.5">
+                        </div>
+
+                        <div class="control-group">
+                            <label for="bodyFat">
+                                Процент жира (%)
+                                <span class="value-display" id="bodyFatValue">15</span>
+                            </label>
+                            <input type="range" id="bodyFat" min="5" max="40" value="15" step="1">
+                            <input type="number" id="bodyFatInput" min="5" max="40" value="15" step="1">
+                        </div>
+
+                        <div class="control-group">
+                            <label for="breathingMode">
+                                Режим дыхания
+                                <select id="breathingMode" class="breathing-select">
+                                    <option value="inhale">Вдох (лёгкие полные)</option>
+                                    <option value="exhale">Выдох (лёгкие пустые)</option>
+                                    <option value="normal" selected>Нормальное дыхание</option>
+                                </select>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Параметры для предметов -->
+                    <div class="material-controls" id="materialControls" style="display: none;">
+                        <div class="control-group">
+                            <label for="materialDensity">
+                                Плотность материала (кг/м³)
+                                <span class="value-display" id="materialDensityValue">1000</span>
+                            </label>
+                            <input type="range" id="materialDensity" min="100" max="20000" value="1000" step="50">
+                            <input type="number" id="materialDensityInput" min="100" max="20000" value="1000" step="50">
+                        </div>
+
+                        <div class="control-group">
+                            <label for="materialVolume">
+                                Объём предмета (м³)
+                                <span class="value-display" id="materialVolumeValue">0.001</span>
+                            </label>
+                            <input type="range" id="materialVolume" min="0.0001" max="0.01" value="0.001" step="0.0001">
+                            <input type="number" id="materialVolumeInput" min="0.0001" max="0.01" value="0.001"
+                                step="0.0001">
+                        </div>
+
+                        <div class="control-group">
+                            <label for="materialShape">
+                                Форма предмета
+                                <select id="materialShapeSelect" class="breathing-select">
+                                    <option value="cube">Куб</option>
+                                    <option value="sphere">Шар</option>
+                                </select>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Общие параметры -->
+
+                    <div class="control-group">
+                        <label for="waterTemp">
+                            Температура воды (°C)
+                            <span class="value-display" id="waterTempValue">20</span>
+                        </label>
+                        <input type="range" id="waterTemp" min="0" max="40" value="20" step="1">
+                        <input type="number" id="waterTempInput" min="0" max="40" value="20" step="1">
+                    </div>
+
+                    <!-- Груз сверху -->
+                    <div class="control-group">
+                        <label style="display: flex; align-items: center; justify-content: space-between;">
+                            <span>Груз сверху (вещь)</span>
+                            <div class="toggle-container">
+                                <input type="checkbox" id="hasLoadToggle">
+                                <span class="toggle-switch"></span>
+                            </div>
+                        </label>
+
+                        <div id="loadControls" style="display: none; margin-top: 15px;">
+                            <label for="loadMass">
+                                Масса груза (кг)
+                                <span class="value-display" id="loadMassValue">1.0</span>
+                            </label>
+                            <input type="range" id="loadMass" min="0" max="5" value="1.0" step="0.1">
+                            <input type="number" id="loadMassInput" min="0" max="5" value="1.0" step="0.1">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Интерактивный калькулятор -->
+            <section class="calculator-section">
+                <h2>Интерактивный калькулятор</h2>
+                <div class="calculator-container">
+                    <div class="calculator-inputs">
+                        <div class="input-group">
+                            <label for="calcDensity">Плотность жидкости (ρ), кг/м³</label>
+                            <input type="number" id="calcDensity" value="1000" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="calcVolume">Объём погруженной части (V), м³</label>
+                            <input type="number" id="calcVolume" value="0.5" min="0" step="0.1">
+                        </div>
+                        <div class="input-group">
+                            <label for="calcGravity">Ускорение (g), м/с²</label>
+                            <input type="number" id="calcGravity" value="9.8" disabled>
+                        </div>
+                        <button id="calcBtn" class="calc-btn">Рассчитать силу</button>
+                    </div>
+                    <div class="calculator-result">
+                        <h3>Сила Архимеда (F<sub>A</sub>)</h3>
+                        <div class="result-value" id="calcResult">4900 Н</div>
+                        <div class="result-formula">F<sub>A</sub> = ρ · g · V</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Информация о силах -->
+            <section class="info-section">
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h3>Выталкивающая сила (F)</h3>
+                        <div class="info-value" id="buoyantForce">0 Н</div>
+                    </div>
+                    <div class="info-card">
+                        <h3>Сила тяжести (mg)</h3>
+                        <div class="info-value" id="gravityForce">0 Н</div>
+                    </div>
+                    <div class="info-card">
+                        <h3>Результирующая сила</h3>
+                        <div class="info-value" id="netForce">0 Н</div>
+                    </div>
+                    <div class="info-card">
+                        <h3>Масса тела</h3>
+                        <div class="info-value" id="bodyMassDisplay">70 кг</div>
+                    </div>
+                    <div class="info-card">
+                        <h3>Плотность тела</h3>
+                        <div class="info-value" id="effectiveDensityDisplay">1000 кг/м³</div>
+                    </div>
+                    <div class="info-card">
+                        <h3>Объём лёгких</h3>
+                        <div class="info-value" id="lungVolumeDisplay">5 л</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Историческая справка -->
+            <section class="history-section">
+                <h2>История открытия</h2>
+                <div class="history-content">
+                    <div class="history-card">
+                        <h3>Архимед (287-212 до н.э.)</h3>
+                        <p>
+                            Древнегреческий математик, физик и инженер из Сиракуз. Легенда гласит, что закон был открыт,
+                            когда царь Гиерон II попросил Архимеда проверить, не подмешано ли серебро в его золотую
+                            корону.
+                        </p>
+                        <p>
+                            Архимед заметил, что при погружении в ванну вода вытесняется, и понял, что объём вытесненной
+                            воды равен объёму погружённого тела. Воскликнув "Эврика!" (Нашёл!), он выбежал на улицу.
+                        </p>
+                        <p class="quote">
+                            "На всякое тело, погружённое в жидкость, действует выталкивающая сила, направленная вверх
+                            и равная весу вытесненной жидкости."
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Примеры плотностей -->
+            <section class="examples-section">
+                <h2>Плотности различных материалов</h2>
+                <div class="examples-grid">
+                    <div class="example-card">
+                        <h3>Твёрдые тела</h3>
+                        <ul>
+                            <li><strong>Пробка:</strong> 240 кг/м³</li>
+                            <li><strong>Дерево (сосна):</strong> 500 кг/м³</li>
+                            <li><strong>Лёд:</strong> 917 кг/м³</li>
+                            <li><strong>Вода (4°C):</strong> 1000 кг/м³</li>
+                            <li><strong>Алюминий:</strong> 2700 кг/м³</li>
+                            <li><strong>Железо:</strong> 7870 кг/м³</li>
+                            <li><strong>Свинец:</strong> 11340 кг/м³</li>
+                        </ul>
+                    </div>
+                    <div class="example-card">
+                        <h3>Жидкости</h3>
+                        <ul>
+                            <li><strong>Спирт:</strong> 789 кг/м³</li>
+                            <li><strong>Масло:</strong> 920 кг/м³</li>
+                            <li><strong>Вода пресная:</strong> 1000 кг/м³</li>
+                            <li><strong>Вода морская:</strong> 1025 кг/м³</li>
+                            <li><strong>Молоко:</strong> 1030 кг/м³</li>
+                            <li><strong>Ртуть:</strong> 13590 кг/м³</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Примеры из жизни (карточки) -->
+            <section class="real-life-section">
+                <h2>Где это используется?</h2>
+                <p class="section-subtitle">Реальные примеры применения закона Архимеда</p>
+                <div class="real-life-grid">
+                    <div class="life-card">
+                        <div class="card-icon">🚢</div>
+                        <h3>Корабли</h3>
+                        <p>Плавают, потому что средняя плотность корабля меньше плотности воды (из-за воздуха внутри
+                            огромных отсеков).</p>
+                    </div>
+                    <div class="life-card">
+                        <div class="card-icon">🌊</div>
+                        <h3>Подлодки</h3>
+                        <p>Имеют балластные цистерны. Набирая воду, они увеличивают среднюю плотность и погружаются,
+                            вытесняя воду — всплывают.</p>
+                    </div>
+                    <div class="life-card">
+                        <div class="card-icon">🎈</div>
+                        <h3>Аэростаты</h3>
+                        <p>Закон Архимеда работает и в воздухе! Горячий воздух или гелий легче окружающего холодного
+                            воздуха, создавая подъемную силу.</p>
+                    </div>
+                    <div class="life-card">
+                        <div class="card-icon">🌡️</div>
+                        <h3>Гидрометр</h3>
+                        <p>Прибор для измерения плотности жидкости. Чем плотнее жидкость, тем меньше погружается
+                            гидрометр.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Дополнительные формулы -->
+            <section class="formulas-section">
+                <h2>Дополнительные формулы и расчёты</h2>
+                <div class="formulas-content">
+                    <div class="formula-item">
+                        <h3>Условие плавания</h3>
+                        <div class="formula-small">ρ<sub>тела</sub> &lt; ρ<sub>жидкости</sub></div>
+                        <p>Если плотность тела меньше плотности жидкости, тело плавает.</p>
+                    </div>
+                    <div class="formula-item">
+                        <h3>Условие равновесия</h3>
+                        <div class="formula-small">F<sub>А</sub> = mg</div>
+                        <p>Выталкивающая сила равна силе тяжести — тело находится в равновесии.</p>
+                    </div>
+                    <div class="formula-item">
+                        <h3>Объём погружённой части</h3>
+                        <div class="formula-small">V<sub>погр</sub> = (ρ<sub>тела</sub> / ρ<sub>жидкости</sub>) ·
+                            V<sub>тела</sub></div>
+                        <p>При плавании объём погружённой части зависит от соотношения плотностей.</p>
+                    </div>
+                    <div class="formula-item">
+                        <h3>Масса вытесненной жидкости</h3>
+                        <div class="formula-small">m<sub>жидкости</sub> = ρ<sub>жидкости</sub> · V<sub>погр</sub></div>
+                        <p>Масса вытесненной жидкости равна произведению её плотности на объём погружённой части тела.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Объяснение -->
+            <section class="explanation-section">
+                <h2>Как это работает?</h2>
+                <div class="explanation-content">
+                    <p>
+                        <strong>Закон Архимеда</strong> гласит: на тело, погружённое в жидкость, действует выталкивающая
+                        сила,
+                        равная весу вытесненной жидкости.
+                    </p>
+                    <ul>
+                        <li>
+                            <strong>Если плотность тела больше плотности жидкости</strong> — тело тонет
+                            (сила тяжести больше выталкивающей силы).
+                        </li>
+                        <li>
+                            <strong>Если плотность тела меньше плотности жидкости</strong> — тело плавает
+                            (выталкивающая сила больше силы тяжести).
+                        </li>
+                        <li>
+                            <strong>Если плотности равны</strong> — тело находится в равновесии
+                            (силы уравновешивают друг друга).
+                        </li>
+                    </ul>
+                    <div class="physics-note">
+                        <h4>Физическая суть явления:</h4>
+                        <p>
+                            Выталкивающая сила возникает из-за разницы давлений на верхнюю и нижнюю поверхности тела.
+                            Давление жидкости увеличивается с глубиной, поэтому на нижнюю часть тела действует большее
+                            давление, чем на верхнюю. Эта разница давлений создаёт результирующую силу, направленную
+                            вверх.
+                        </p>
+                    </div>
+                </div>
+                <!-- Добавленные диаграммы -->
+                <div class="explanation-diagrams">
+                    <div class="diagram-card">
+                        <h3>Давление воды</h3>
+                        <svg viewBox="0 0 200 150" class="diagram-svg">
+                            <rect x="50" y="50" width="100" height="80" fill="#4a90e2" opacity="0.2" stroke="#357abd" />
+                            <rect x="80" y="70" width="40" height="40" fill="#ffdbac" stroke="#d4a574" />
+                            <!-- Arrows Top -->
+                            <line x1="100" y1="50" x2="100" y2="70" stroke="#f44336" stroke-width="2"
+                                marker-end="url(#arrow)" />
+                            <text x="110" y="60" font-size="10" fill="#333">P1 (меньше)</text>
+                            <!-- Arrows Bottom -->
+                            <line x1="100" y1="130" x2="100" y2="110" stroke="#f44336" stroke-width="2"
+                                marker-end="url(#arrow)" />
+                            <text x="110" y="140" font-size="10" fill="#333">P2 (больше)</text>
+                            <defs>
+                                <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"
+                                    markerUnits="strokeWidth">
+                                    <path d="M0,0 L0,6 L9,3 z" fill="#f44336" />
+                                </marker>
+                            </defs>
+                        </svg>
+                        <p class="diagram-desc">Давление снизу (P2) больше, чем сверху (P1), потому что глубина больше.
+                            Разница давлений толкает тело вверх.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Вывод и источники -->
+            <section class="conclusion-section">
+                <h2>Вывод</h2>
+                <div class="conclusion-content">
+                    <p>Закон Архимеда объясняет, почему одни тела плавают, а другие тонут. Вся суть в <strong>балансе
+                            сил</strong>: если выталкивающая сила больше силы тяжести — тело всплывает. Это
+                        фундаментальный закон гидростатики, который применяется везде: от конструирования судов до
+                        воздухоплавания.</p>
+                </div>
+                <h3>Источники</h3>
+                <ul class="sources-list">
+                    <li>Ландсберг Г.С. "Элементарный учебник физики"</li>
+                    <li>Перышкин А.В. "Физика 7 класс"</li>
+                    <li>Wikipedia: Архимедова сила</li>
+                </ul>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
